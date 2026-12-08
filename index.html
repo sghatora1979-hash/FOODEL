@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Foodel · फूडल — Food Delivery All Over India</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#f2762e">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--org:#f2762e;--grn:#1b7a43;--dark:#232323;--cream:#fff9f2;--gold:#ffb627}
@@ -110,6 +114,8 @@ footer{background:var(--dark);color:#ccc;padding:36px 20px;text-align:center;mar
   <a href="#refer">🎁 Refer</a>
   <a href="#web3">🔗 Web3</a>
   <a href="#support">🎧 Support</a>
+  <a href="#sudhar">💡 Sudhar</a>
+  <span id="qc-badge-slot"></span>
   <a href="#" onclick="openTracking();return false">📍 Track Order</a>
   <button class="langbtn" onclick="toggleLang()">🌐 <span id="langlbl">हिंदी</span></button>
   <button class="langbtn" onclick="openProfile()">👤 Profile</button>
@@ -125,11 +131,12 @@ footer{background:var(--dark);color:#ccc;padding:36px 20px;text-align:center;mar
     <button class="cta" onclick="document.getElementById('order').scrollIntoView({behavior:'smooth'})" data-en="Find Food →" data-hi="खाना खोजो →">Find Food →</button>
   </div>
   <div class="stats">
-    <div class="stat"><b><span id="citycount">200</span>+</b><span data-en="Cities" data-hi="शहर">Cities</span></div>
-    <div class="stat"><b>5,000+</b><span data-en="Restaurants" data-hi="रेस्टोरेंट">Restaurants</span></div>
-    <div class="stat"><b>20,000+</b><span data-en="Delivery partners" data-hi="डिलीवरी पार्टनर">Delivery partners</span></div>
+    <div class="stat"><b><span id="citycount">12</span></b><span data-en="Cities" data-hi="शहर">Cities</span></div>
+    <div class="stat"><b>36</b><span data-en="Demo restaurants" data-hi="डेमो रेस्टोरेंट">Demo restaurants</span></div>
+    <div class="stat"><b>₹0</b><span data-en="Restaurant joining fee" data-hi="रेस्टोरेंट जॉइनिंग फीस">Restaurant joining fee</span></div>
     <div class="stat"><b>30 min</b><span data-en="Avg. delivery" data-hi="औसत डिलीवरी">Avg. delivery</span></div>
   </div>
+  <div style="margin-top:16px"><span style="background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.5);padding:7px 16px;border-radius:20px;font-weight:700;font-size:14px">🚫 No Minimum Order · 💵 COD Available · 🎁 Har order par QC points</span></div>
 </div>
 
 <!-- AUTH MODAL -->
@@ -178,7 +185,39 @@ footer{background:var(--dark);color:#ccc;padding:36px 20px;text-align:center;mar
 <div id="cartbar" onclick="showCart()">🛒 <span id="cartcount">0</span> · ₹<span id="carttotal">0</span></div>
 <div class="modal" id="cartmodal"><div class="sheet">
   <h3>🛒 Cart</h3><div id="cartitems"></div>
+  <button class="btn ghost" style="width:100%;margin:6px 0" onclick="reorderLast()">🔁 Pichla order dobara order karo (1-Tap Reorder)</button>
   <div style="font-size:20px;font-weight:800;margin:12px 0">Total: ₹<span id="ctotal">0</span></div>
+  <div style="background:#f7f4ec;border-radius:12px;padding:12px;margin:4px 0 12px">
+    <div style="font-weight:700;font-size:14px;margin-bottom:6px">🙏 Rider ko tip do — 100% rider ko jaata hai</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+      <button type="button" class="tipb" style="padding:8px 14px;border:2px solid #ffb74d;background:#fff;border-radius:20px;font-weight:700;cursor:pointer" onclick="setTip(0,this)">₹0</button>
+      <button type="button" class="tipb" style="padding:8px 14px;border:2px solid #ffb74d;background:#fff;border-radius:20px;font-weight:700;cursor:pointer" onclick="setTip(10,this)">₹10</button>
+      <button type="button" class="tipb" style="padding:8px 14px;border:2px solid #ffb74d;background:#fff;border-radius:20px;font-weight:700;cursor:pointer" onclick="setTip(20,this)">₹20</button>
+      <button type="button" class="tipb" style="padding:8px 14px;border:2px solid #ffb74d;background:#fff;border-radius:20px;font-weight:700;cursor:pointer" onclick="setTip(30,this)">₹30</button>
+      <button type="button" class="tipb" style="padding:8px 14px;border:2px solid #ffb74d;background:#fff;border-radius:20px;font-weight:700;cursor:pointer" onclick="setTip(50,this)">₹50</button>
+    </div>
+    <label style="font-weight:700;font-size:14px">🕐 Kab chahiye?</label>
+    <select id="ordsched" onchange="toggleSched()" style="width:100%;padding:10px;border:2px solid #e5e0d5;border-radius:10px;margin:6px 0">
+      <option value="asap">⚡ Abhi — jitni jaldi ho sake</option>
+      <option value="later">🕐 Schedule karo — time main chununga</option>
+    </select>
+    <input type="datetime-local" id="scheddt" style="display:none;width:100%;padding:10px;border:2px solid #e5e0d5;border-radius:10px;margin:0 0 8px">
+    <label style="font-weight:700;font-size:14px">🔄 Koi item khatm ho jaye to?</label>
+    <select id="subpref" style="width:100%;padding:10px;border:2px solid #e5e0d5;border-radius:10px;margin:6px 0">
+      <option value="swap">Uske badle milti-julti dish bhej do (same price)</option>
+      <option value="refund">Wo item hata do — paisa refund kar do</option>
+      <option value="ask">Pehle mujhse call par poochh lo</option>
+    </select>
+    <label style="font-weight:700;font-size:14px">🎁 Gift Card code hai?</label>
+    <div style="display:flex;gap:6px;margin:6px 0">
+      <input id="gccode" placeholder="FOODEL-GIFT-XXXX" style="flex:1;padding:10px;border:2px solid #e5e0d5;border-radius:10px">
+      <button type="button" class="btn" style="background:#7b1fa2" onclick="applyGift()">Apply</button>
+    </div>
+    <div id="gcmsg" style="font-size:13px;font-weight:700;color:#2e7d32;margin-bottom:8px"></div>
+    <label style="display:block;font-weight:600;font-size:14px;margin:4px 0"><input type="checkbox" id="contactless"> 🚪 Contactless delivery — darwaze par rakh do</label>
+    <label style="display:block;font-weight:600;font-size:14px"><input type="checkbox" id="forother" onchange="toggleForOther()"> 🎁 Ye order kisi aur ke liye hai</label>
+    <input id="oname" placeholder="Unka naam + phone (jiske liye order hai)" style="display:none;width:100%;padding:10px;border:2px solid #e5e0d5;border-radius:10px;margin-top:6px">
+  </div>
   <label style="font-weight:700;font-size:14px">📍 Delivery address (kahan bhejna hai)</label>
   <textarea id="daddr" rows="2" style="width:100%;padding:12px 15px;border:2px solid #e5e0d5;border-radius:12px;font-size:15px;margin:6px 0 10px" placeholder="Naam, ghar no., gali, area, landmark..."></textarea>
   <label style="font-weight:700;font-size:14px">💳 Payment kaise karoge?</label>
@@ -233,7 +272,7 @@ footer{background:var(--dark);color:#ccc;padding:36px 20px;text-align:center;mar
   <h2 class="sec" data-en="🛵 Deliver with Foodel — Bike ya Car" data-hi="🛵 फूडल के साथ डिलीवरी करो — बाइक या कार">🛵 Deliver with Foodel — Bike ya Car</h2>
   <p class="secsub" data-en="Anyone can join. Phone OTP → photo → start earning the same day." data-hi="कोई भी जुड़ सकता है। फोन OTP → फोटो → उसी दिन कमाना शुरू।">Anyone can join. Phone OTP → photo → start earning the same day.</p>
   <div class="demo">📝 Demo signup — asli verification ke liye documents check hoga</div>
-  <div style="max-width:640px;margin:10px auto;background:#fff8e1;border:2px solid #ffe082;border-radius:14px;padding:12px;text-align:center;font-weight:700">🪙 Join karne par <b>100 QSR bonus</b> + har delivery par <b>10 QSR</b>!</div>
+  <div style="max-width:640px;margin:10px auto;background:#fff8e1;border:2px solid #ffe082;border-radius:14px;padding:12px;text-align:center;font-weight:700">🪙 Join karne par <b>100 QC bonus</b> + har delivery par <b>10 QC</b>!</div>
   <div class="grid">
     <div class="card"><div class="pad" style="text-align:center"><div style="font-size:44px">🏍️</div><h3 data-en="Bike Partner" data-hi="बाइक पार्टनर">Bike Partner</h3><div class="meta" data-en="₹25–40 per delivery · ~₹800–1200/day" data-hi="₹25–40 प्रति डिलीवरी · ~₹800–1200/दिन">₹25–40 per delivery · ~₹800–1200/day</div><button class="btn" onclick="partnerJoin('Bike')">Join as Biker</button></div></div>
     <div class="card"><div class="pad" style="text-align:center"><div style="font-size:44px">🚗</div><h3 data-en="Car Partner" data-hi="कार पार्टनर">Car Partner</h3><div class="meta" data-en="₹40–70 per delivery · ~₹1200–2000/day" data-hi="₹40–70 प्रति डिलीवरी · ~₹1200–2000/दिन">₹40–70 per delivery · ~₹1200–2000/day</div><button class="btn" onclick="partnerJoin('Car')">Join with Car</button></div></div>
@@ -363,9 +402,11 @@ footer{background:var(--dark);color:#ccc;padding:36px 20px;text-align:center;mar
       <button class="btn" style="width:100%" onclick="connectWallet()">🔗 Connect Wallet</button>
     </div>
     <div class="pcard" style="background:#23233f;text-align:center">
-      <div style="font-size:32px">🪙</div><b style="color:#fff">Quasar Coin (QSR)</b><br>
-      <span style="color:#aaa;font-size:13px">Har order par 10 QSR kamao</span>
-      <div style="font-size:30px;font-weight:800;color:#ffd54f;margin:8px 0"><span id="qsrbal">0</span> QSR</div>
+      <div style="font-size:32px">🪙</div><b style="color:#fff">QuantaCoin (QC)</b><br>
+      <span style="color:#aaa;font-size:13px">Har order par 10 QC kamao</span>
+      <div style="font-size:30px;font-weight:800;color:#ffd54f;margin:8px 0"><span id="qsrbal">0</span> QC</div>
+      <div id="qsrtier" style="font-size:15px;font-weight:700;color:#a5d6a7">🥉 MEMBER · 0 orders · har order +10 QC</div>
+      <div style="font-size:13px;color:#bbb;margin-top:4px">Rewards Tier (Skip wali style): 5 orders = 🥈 SILVER (+15/order) · 10 orders = 🥇 GOLD (+20/order)</div>
       <span style="color:#aaa;font-size:12px">Tokens se aage discounts milenge</span>
     </div>
     <div class="pcard" style="background:#23233f">
@@ -373,12 +414,29 @@ footer{background:var(--dark);color:#ccc;padding:36px 20px;text-align:center;mar
       <span style="color:#aaa;font-size:13px">Har order blockchain par record — koi hera-pheri nahi, pura transparent. Middleman khatm, restaurant ko zyada hissa.</span>
     </div>
   </div>
-  <div class="demo" style="max-width:760px;margin:14px auto 0">📝 Demo — wallet connect asal MetaMask se hota hai; QSR abhi demo balance hai — asli Quasar wallet judte hi real coins aayenge</div>
+  <div class="demo" style="max-width:760px;margin:14px auto 0">📝 Demo — wallet connect asal MetaMask se hota hai; QC abhi demo points hain — Photon • QuantaCoin ki koi cash value nahi hai</div>
+</section>
+
+<section id="gift" style="background:linear-gradient(120deg,#f3e5f5,#e1bee7)">
+  <h2 class="sec">🎁 Foodel Gift Card</h2>
+  <p class="secsub">Dost ko khana gift karo! Card banao, code bhejo — checkout me code lagane par <b>₹100 off</b> milega.</p>
+  <div style="max-width:560px;margin:18px auto;background:#fff;border-radius:20px;padding:26px;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.08)">
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px">
+      <select id="giftamt" style="padding:11px;border:2px solid #ce93d8;border-radius:10px;font-weight:700">
+        <option value="100">₹100 ka card</option>
+        <option value="250">₹250 ka card</option>
+        <option value="500">₹500 ka card</option>
+      </select>
+      <button class="btn" style="background:#7b1fa2" onclick="buyGift()">🎁 Gift Card Banao</button>
+    </div>
+    <div id="giftout" style="font-size:15px"></div>
+    <div class="demo" style="margin-top:10px">📝 Demo — asli gift card payment backend judne par chalega</div>
+  </div>
 </section>
 
 <section id="refer" style="background:linear-gradient(120deg,#fff8e1,#ffecb3)">
-  <h2 class="sec">🎁 Dost Bulao, ₹100 Kamao</h2>
-  <p class="secsub">Dost Foodel join kare aur pehla order kare — tumko <b>₹100</b>, dost ko bhi <b>₹100</b> wallet me!</p>
+  <h2 class="sec">🎁 Dost Bulao, 50 QC Kamao</h2>
+  <p class="secsub">Dost Foodel join kare aur pehla order kare — tumko <b>+50 QC</b>, dost ko bhi <b>+50 QC</b> wallet me!</p>
   <div style="max-width:560px;margin:18px auto;background:#fff;border-radius:20px;padding:26px;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.08)">
     <div style="font-size:14px;color:#888">Tumhara referral code</div>
     <div id="refcode" style="font-size:32px;font-weight:800;letter-spacing:3px;color:var(--org);margin:6px 0 14px">FOODEL100</div>
@@ -507,8 +565,7 @@ function openCityPicker(){document.getElementById('citymodal').classList.add('sh
 function closeCityPicker(){document.getElementById('citymodal').classList.remove('show');}
 function showStateCities(){const st=ssel.value;
  document.getElementById('statecities').innerHTML=statesData[st].map(c=>`<button class="chip" onclick="pickCity('${c}');closeCityPicker()">${c}</button>`).join('');}
-const totalCities=Object.values(statesData).reduce((a,b)=>a+b.length,0);
-document.getElementById('citycount').textContent=totalCities;
+document.getElementById('citycount').textContent=12; /* launch cities per Play Store listing: 12 */
 function pickCity(c){cs.value=c;filterCity();document.getElementById('order').scrollIntoView({behavior:'smooth'});}
 /* restaurants — tags: cuisine + veg/nonveg/shakahari + regional */
 const rests=[
@@ -556,7 +613,7 @@ document.getElementById('catstrip').innerHTML=cats.map(x=>`<div class="cat${x[0]
 let ageOk=false;
 function setCat(c,el){if(c==='liquor'&&!ageOk){if(!confirm('Ye section sirf 21+ ke liye hai. Kya tum 21 saal se upar ho?'))return;ageOk=true;}fcat=c;document.querySelectorAll('.cat').forEach(e=>e.classList.remove('sel'));el.classList.add('sel');applyFilters();}
 function togChip(k){chips[k]=chips[k]?0:1;document.getElementById('ch_'+k).classList.toggle('on',!!chips[k]);applyFilters();}
-let cart=[];
+let cart=[];let tipAmt=0,giftOff=0;
 function filterCity(){applyFilters();}
 function applyFilters(){const c=cs.value;
  document.getElementById('citylabel').textContent='📍 '+c+' — '+(LANG==='hi'?'यहाँ के रेस्टोरेंट':'Restaurants here');
@@ -567,6 +624,7 @@ function applyFilters(){const c=cs.value;
  if(chips.fast)list=list.filter(x=>parseInt(x.t)<30);
  if(chips.top)list=list.filter(x=>parseFloat(x.r)>=4.5);
  if(q){const s=q.toLowerCase();list=list.filter(x=>x.n.toLowerCase().includes(s)||x.c.toLowerCase().includes(s));}
+ if(!list.length&&fcat==='all'&&!chips.offer&&!chips.free&&!chips.fast&&!chips.top&&!q)list=rests;
  document.getElementById('restgrid').innerHTML=list.length?list.map((x,idx)=>{const i=rests.indexOf(x);return `
  <div class="card"><img src="https://picsum.photos/seed/${x.img}/400/300">${idx===0?'<span class="spons">Sponsored</span>':''}<div class="pad"><h3>${x.n}</h3>
  <div class="meta">⭐${x.r} · ${x.fee===0?'🆓 Free delivery':'₹'+x.fee+' delivery'} · 🕐${x.t}${x.off?' · 🏷️ Offer':''}</div>
@@ -599,21 +657,47 @@ function updCart(){const t=cart.reduce((a,b)=>a+b.p,0);
  document.getElementById('carttotal').textContent=t;
  document.getElementById('cartbar').classList.toggle('show',cart.length>0);}
 function showCart(){document.getElementById('cartitems').innerHTML=cart.map(c=>`<div class="mitem"><div class="nm"><b>${c.n}</b></div><span class="pr">₹${c.p}</span></div>`).join('')||'<p>Cart khaali hai</p>';
- document.getElementById('ctotal').textContent=cart.reduce((a,b)=>a+b.p,0);
+ refreshCTotal();
  document.getElementById('cartmodal').classList.add('show');}
 function closeCart(){document.getElementById('cartmodal').classList.remove('show');}
+function myTier(){const o=parseInt(localStorage.getItem('foodel_orders')||'0');return o>=10?{n:'🥇 GOLD',p:20}:o>=5?{n:'🥈 SILVER',p:15}:{n:'🥉 MEMBER',p:10};}
+function grandTotal(){return Math.max(0,cart.reduce((a,b)=>a+b.p,0)+tipAmt-giftOff);}
+function refreshCTotal(){const e=document.getElementById('ctotal');if(e)e.textContent=grandTotal();}
+function setTip(v,el){tipAmt=v;document.querySelectorAll('.tipb').forEach(b=>b.style.background='#fff');if(el)el.style.background='#ffd54f';refreshCTotal();}
+function toggleSched(){document.getElementById('scheddt').style.display=document.getElementById('ordsched').value==='later'?'block':'none';}
+function toggleForOther(){document.getElementById('oname').style.display=document.getElementById('forother').checked?'block':'none';}
+function applyGift(){const c=document.getElementById('gccode').value.trim().toUpperCase();const saved=JSON.parse(localStorage.getItem('foodel_gifts')||'[]');
+ if(c.indexOf('FOODEL-GIFT-')===0&&(saved.indexOf(c)>=0||c==='FOODEL-GIFT-DEMO')){giftOff=100;document.getElementById('gcmsg').textContent='✅ Gift Card laga! ₹100 kam ho gaye.';}
+ else{giftOff=0;document.getElementById('gcmsg').textContent='❌ Ye code sahi nahi — neeche 🎁 Gift Card section se asli code banao.';}
+ refreshCTotal();}
+function reorderLast(){const l=JSON.parse(localStorage.getItem('foodel_lastorder')||'null');
+ if(!l||!l.items||!l.items.length){alert('Abhi koi pichla order nahi hai — pehle ek order karo, phir 1-tap reorder chalega.');return;}
+ cart=l.items.map(x=>({n:x.n,p:x.p}));updCart();showCart();alert('🔁 Pichla order cart me aa gaya! Address bhar kar Place Order karo.');}
+function buyGift(){const amt=document.getElementById('giftamt').value;const code='FOODEL-GIFT-'+Math.random().toString(36).slice(2,6).toUpperCase();
+ const saved=JSON.parse(localStorage.getItem('foodel_gifts')||'[]');saved.push(code);localStorage.setItem('foodel_gifts',JSON.stringify(saved));
+ document.getElementById('giftout').innerHTML='🎁 Tumhara Gift Card (₹'+amt+') taiyaar hai: <b style="font-size:20px;letter-spacing:2px;color:#7b1fa2">'+code+'</b><br><span style="font-size:13px;color:#666">Checkout me ye code lagane par ₹100 off milega (Demo). Code dost ko bhej do!</span>';}
 function checkout(){const a=document.getElementById('daddr').value.trim();
  if(cart.length===0)return;
  if(!a){alert('📍 Pehle delivery address likho (kahan bhejna hai)');document.getElementById('daddr').focus();return;}
  const pay=document.querySelector('input[name=pay]:checked').value;
- const t=cart.reduce((a2,b)=>a2+b.p,0);
- const fdl=parseInt(localStorage.getItem('foodel_qsr')||'0')+10;localStorage.setItem('foodel_qsr',fdl);
+ const t=grandTotal();
+ const tier=myTier();const pts=tier.p;
+ const fdl=parseInt(localStorage.getItem('foodel_qsr')||'0')+pts;localStorage.setItem('foodel_qsr',fdl);if(window.QC)QC.add(pts,'Foodel order');
+ localStorage.setItem('foodel_orders',parseInt(localStorage.getItem('foodel_orders')||'0')+1);
+ localStorage.setItem('foodel_lastorder',JSON.stringify({items:cart,total:t}));
+ let extra='';
+ if(document.getElementById('ordsched').value==='later'){const dt=document.getElementById('scheddt').value;extra+='\n🕐 Scheduled order: '+(dt?dt.replace('T',' '):'time baad me tay hoga');}
+ if(tipAmt>0)extra+='\n🙏 Rider tip: ₹'+tipAmt+' (poora rider ko milega)';
+ if(giftOff>0)extra+='\n🎁 Gift Card: −₹'+giftOff+' lag gaya';
+ if(document.getElementById('contactless').checked)extra+='\n🚪 Contactless delivery — darwaze par rakhna hai';
+ const sub=document.getElementById('subpref');extra+='\n🔄 Item na mile to: '+sub.options[sub.selectedIndex].text;
+ if(document.getElementById('forother').checked){const rn=document.getElementById('oname').value.trim();if(rn)extra+='\n🎁 Ye order inke liye hai: '+rn;}
  let msg;
  if(pay==='COD')msg='💵 Cash on Delivery chuna — ₹'+t+' ready rakhna.';
  else if(pay==='Web3')msg='🪙 Web3 wallet se ₹'+t+' ki payment request bheji (Demo) — wallet me approve karo.';
  else msg='📱 '+pay+' par ₹'+t+' ki payment request bheji gayi (Demo) — apne app me approve karo ✅';
- alert(msg+'\n🎁 +10 QSR mile! Balance: '+fdl+' QSR');
- cart=[];updCart();closeCart();startTracking();updQSR();}
+ alert(msg+extra+'\n🎁 +'+pts+' QC mile ('+tier.n+' tier)! Balance: '+fdl+' QC');
+ cart=[];tipAmt=0;giftOff=0;updCart();closeCart();startTracking();updQSR();}
 /* WEB3 */
 async function connectWallet(){
  if(window.ethereum){try{const a=await window.ethereum.request({method:'eth_requestAccounts'});
@@ -622,6 +706,7 @@ async function connectWallet(){
   alert('✅ Wallet connect ho gaya!');}catch(e){alert('Wallet connect cancel ho gaya');}}
  else alert('📱 MetaMask wallet nahi mila — pehle MetaMask app/extension lagao. (Demo mode me bina wallet ke bhi chalega)');}
 function updQSR(){const e=document.getElementById('qsrbal');if(e)e.textContent=localStorage.getItem('foodel_qsr')||'0';
+ const te=document.getElementById('qsrtier');if(te){const t2=myTier();te.textContent=t2.n+' · '+(localStorage.getItem('foodel_orders')||'0')+' orders · har order +'+t2.p+' QC';}
  const w=localStorage.getItem('foodel_wallet');if(w)document.getElementById('waddr').textContent='✅ '+w.slice(0,6)+'...'+w.slice(-4);}
 /* PROFILE — localStorage */
 function openProfile(){const p=JSON.parse(localStorage.getItem('foodel_profile')||'{}');
@@ -644,7 +729,7 @@ function shareVia(how){var url=location.href;var note='🍛 Foodel — fresh kha
  closeShare();}
 /* REFER */
 function shareRef(how){const code=document.getElementById('refcode').textContent;
- const msg=encodeURIComponent('Foodel par khana order karo! Mera code '+code+' use karo — tumko ₹100, mujhe ₹100! 🍛');
+ const msg=encodeURIComponent('Foodel par khana order karo! Mera code '+code+' use karo — tumko +50 QC, mujhe +50 QC! 🍛');
  if(how==='wa')window.open('https://wa.me/?text='+msg,'_blank');
  else if(how==='tg')window.open('https://t.me/share/url?url='+encodeURIComponent('https://foodel.in')+'&text='+msg,'_blank');
  else{navigator.clipboard&&navigator.clipboard.writeText(code);alert('📋 Code copy ho gaya: '+code);}}
@@ -672,11 +757,11 @@ function drawTrack(){const p=document.getElementById('routepath'),L=p.getTotalLe
  document.getElementById('tracksteps').innerHTML=tsteps.map((s,i)=>`<div class="step${i<stage?' done':i===stage?' now':''}"><div class="d">${i<stage?'✓':s[0]}</div>${s[1]}</div>`).join('');
  document.getElementById('trackinfo').innerHTML=trackMode==='cust'
   ?`<b>🛵 ${trackProg>=1?'Pahunch gaya! 🎉':'Rider aa raha hai'}</b><br>⏱️ ETA: ${trackProg>=1?'0':eta} min · 📏 ${km} km door<br>👤 Rider: <b>Ravi Kumar</b> · ⭐4.8 · 🏍️ UP-32-AB-1234`
-  :`<b>📦 Delivery address:</b><br>🏠 12, Gomti Nagar, ${cs?cs.value:'Lucknow'}<br>👤 Customer: <b>Sandeep</b> · 📱 98XXXXXX10<br>⏱️ ${trackProg>=1?'Delivered ✅':eta+' min me pahunchna hai'}<br>🪙 Mera QSR balance: <b>${localStorage.getItem('foodel_qsr_drv')||'0'} QSR</b> · ${localStorage.getItem('foodel_qsr_drv_count')||'0'} deliveries · +10 QSR har delivery par!`;};
+  :`<b>📦 Delivery address:</b><br>🏠 12, Gomti Nagar, ${cs?cs.value:'Lucknow'}<br>👤 Customer: <b>Sandeep</b> · 📱 98XXXXXX10<br>⏱️ ${trackProg>=1?'Delivered ✅':eta+' min me pahunchna hai'}<br>🪙 Mera QC balance: <b>${localStorage.getItem('foodel_qsr_drv')||'0'} QC</b> · ${localStorage.getItem('foodel_qsr_drv_count')||'0'} deliveries · +10 QC har delivery par!`;};
 function finishDelivery(){if(!delivered){delivered=true;
- const q=parseInt(localStorage.getItem('foodel_qsr_drv')||'0')+10;localStorage.setItem('foodel_qsr_drv',q);
+ const q=parseInt(localStorage.getItem('foodel_qsr_drv')||'0')+10;localStorage.setItem('foodel_qsr_drv',q);if(window.QC)QC.add(10,'Foodel delivery');
  const nd=(parseInt(localStorage.getItem('foodel_qsr_drv_count')||'0'))+1;localStorage.setItem('foodel_qsr_drv_count',nd);
- alert('🎉 Order delivered! +10 QSR mile (Total: '+q+' QSR) (Demo)');}
+ alert('🎉 Order delivered! +10 QC mile (Total: '+q+' QC) (Demo)');}
  else alert('🎉 Order delivered! (Demo)');
  trackProg=1;drawTrack();}
 let delivered=false;
@@ -717,8 +802,8 @@ function showApproval(n,c,dt,bk,mask){const b=document.getElementById('partnerok
  let bonusMsg='';
  if(!localStorage.getItem('foodel_qsr_drv_bonus')){
   const q=parseInt(localStorage.getItem('foodel_qsr_drv')||'0')+100;
-  localStorage.setItem('foodel_qsr_drv',q);localStorage.setItem('foodel_qsr_drv_bonus','1');
-  bonusMsg=`<br>🪙 <b>Joining Bonus: +100 QSR</b> tumhare account me add ho gaye! (Total: ${q} QSR) 🎉`;}
+  localStorage.setItem('foodel_qsr_drv',q);if(window.QC)QC.add(100,'Foodel rider joining bonus');localStorage.setItem('foodel_qsr_drv_bonus','1');
+  bonusMsg=`<br>🪙 <b>Joining Bonus: +100 QC</b> tumhare account me add ho gaye! (Total: ${q} QC) 🎉`;}
  b.innerHTML=`<b>✅ APPROVED! Badhai ho, ${n}! 🎉</b><br>Saare documents clear ho gaye. Foodel ki taraf se tumhara <b>Offer Letter</b> jaari ho gaya hai 👇<br>📧 Letter ki copy tumhare email/WhatsApp par bhi bheji jayegi (asli version me).${bonusMsg}`;
  document.getElementById('offerletter').innerHTML=`
   <div style="text-align:center;border-bottom:2px solid #b7791f;padding-bottom:10px;margin-bottom:14px">
@@ -730,7 +815,7 @@ function showApproval(n,c,dt,bk,mask){const b=document.getElementById('partnerok
   <p>🎉 <b>Welcome to the Foodel family!</b> Humein khushi hai ki tum hamare saath <b>Delivery Partner (${dveh.value})</b> ke roop me jud rahe ho — 📍 ${c}.</p>
   <p>💪 <b>Man laga ke kaam karo</b> — customer ki khushi hamari pehchan hai. Har delivery time par, khana garam aur safe pahunchana — yahi hamara waada hai.</p>
   <p>💰 <b>Salary / Pay:</b> Tumhari kamai har mahine tumhare bank account <b>${bk} (${mask})</b> me aayegi. Har mahine tumhare naam ki <b>payslip</b> tumhare email/phone par bhej di jayegi.</p>
-  <p>🪙 <b>QSR Coins:</b> Joining bonus ke roop me <b>100 QSR</b> tumhare account me add kar diye gaye hain — aur har delivery par <b>+10 QSR</b> milte rahenge!</p>
+  <p>🪙 <b>QC Coins:</b> Joining bonus ke roop me <b>100 QC</b> tumhare account me add kar diye gaye hain — aur har delivery par <b>+10 QC</b> milte rahenge!</p>
   <p>📩 <b>Koi problem ho?</b> Customer Care ko email karo: <b>support@foodel.in</b> — apni request likho, hamari team aur management turant jawab dega.</p>
   <p>🛡️ <b>Safety:</b> Helmet pehno, speed limit me chalo, khud ka aur khane ka khayal rakho.</p>
   <p>Ek baar phir — <b>welcome aboard!</b> 🌟</p>
@@ -749,6 +834,313 @@ function regRestaurant(){const n=rname.value.trim(),o=rowner.value.trim(),p=rpho
  const b=document.getElementById('restok');
  b.innerHTML=`<b>✅ "${n}" register ho gaya! (Demo)</b><br>👤 Owner: <b>${o}</b> · ${rtype.value} · 📍 ${c}<br>🍛 Menu: ${m.split(',').slice(0,5).join(', ')}${m.split(',').length>5?'...':''}<br>📋 Aadhaar + Business number (<b>${rbiz.value.trim()||'nahi diya'}</b>) verify hone ke baad (24–48 ghante) tumhara ${rtype.value} Foodel par LIVE hoga. Koi fee nahi!`;
  b.classList.add('show');b.scrollIntoView({behavior:'smooth',block:'center'});}
+</script>
+
+<!-- Photon • QuantaCoin wallet + CIM (Continuous Improvement) — QuantaCoin update -->
+<section id="sudhar" style="max-width:760px;margin:0 auto;padding:24px 16px">
+  <h2 class="sec">💡 Sudhar — Suggest Improvement</h2>
+  <p class="secsub">Foodel ko behtar banao — apna suggestion likho. (CIM: Continuous Improvement Management)</p>
+  <textarea id="sudharInput" rows="3" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font:inherit" placeholder="Kya behtar ho sakta hai? ..."></textarea>
+  <button class="btn" style="margin-top:10px" onclick="submitSudhar()">Suggestion bhejo</button>
+  <div id="sudharList" style="margin-top:14px"></div>
+</section>
+<section id="whatsnew" style="max-width:760px;margin:0 auto;padding:0 16px 24px">
+  <h2 class="sec">✨ What's New</h2>
+  <ul style="line-height:1.9;color:#444">
+    <li>⚡ <b>Photon • QuantaCoin (QC)</b> wallet — ek hi wallet Foodel, LetsTalk, Duniya aur SastaBazaar me chalta hai.</li>
+    <li>🪙 App kholo to <b>+1 QC</b> (har app, har din ek baar). LetsTalk active use par <b>+1 QC har second</b>.</li>
+    <li>📅 Daily limit: <b>1000 QC</b> (charo apps milakar).</li>
+    <li>💡 <b>Sudhar box</b> — suggestion do, list me dekho.</li>
+    <li>Demo points — no cash value yet. SastaBazaar shopping me use coming soon.</li>
+  </ul>
+</section>
+<script>
+window.QC_APP='foodel';
+</script>
+<script>
+/* ============================================================================
+   Photon • QuantaCoin (QC) — shared rewards wallet
+   ----------------------------------------------------------------------------
+   Same file ships in Foodel, LetsTalk, Duniya and SastaBazaar.
+   - One wallet for all four apps on the same browser/device.
+   - localStorage key: qc_wallet_v1  (NO network calls, NO tracking)
+   - Earn rules:
+       +1 QC  every time you open Foodel / LetsTalk / Duniya / SastaBazaar
+              (once per app, per day)
+       +1 QC  per second of ACTIVE LetsTalk use (tab visible + user active)
+       DAILY CAP: 1000 QC total earned per day, across all four apps.
+   - DEMO ONLY: QuantaCoin is demo/loyalty points — no cash value yet.
+     Future SastaBazaar shopping use is "coming soon" only. No promise of
+     rupees, crypto, discounts or conversion is made anywhere.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var KEY = 'qc_wallet_v1';
+  var DAILY_CAP = 1000;
+  var OPEN_BONUS = 1;
+
+  var scriptEl = (typeof document !== 'undefined') ? document.currentScript : null;
+  var APP = (scriptEl && scriptEl.getAttribute('data-qc-app')) ||
+            (typeof window !== 'undefined' && window.QC_APP) || 'app';
+  var APP_NAMES = { foodel: 'Foodel', letstalk: 'LetsTalk', duniya: 'Duniya', sastabazaar: 'SastaBazaar' };
+  var appLabel = APP_NAMES[APP] || APP;
+
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function fresh() {
+    return { balance: 0, todayEarned: 0, todayDate: todayStr(), openBonus: {}, history: [] };
+  }
+  function load() {
+    try {
+      var w = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!w || typeof w.balance !== 'number') return fresh();
+      if (w.todayDate !== todayStr()) { w.todayEarned = 0; w.todayDate = todayStr(); w.openBonus = {}; }
+      if (!w.openBonus) w.openBonus = {};
+      if (!Array.isArray(w.history)) w.history = [];
+      return w;
+    } catch (e) { return fresh(); }
+  }
+  function save(w) { try { localStorage.setItem(KEY, JSON.stringify(w)); } catch (e) {} }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function fmtTime(t) {
+    try { return new Date(t).toLocaleString(); } catch (e) { return ''; }
+  }
+
+  /* Award coins, respecting the 1000/day cap. Returns the amount actually given. */
+  function add(amount, reason) {
+    amount = Math.floor(amount) || 0;
+    if (amount <= 0) return 0;
+    var w = load();
+    var room = DAILY_CAP - w.todayEarned;
+    if (room <= 0) { noteCap(); return 0; }
+    var given = Math.min(amount, room);
+    w.balance += given;
+    w.todayEarned += given;
+    w.history.unshift({ t: Date.now(), amount: given, reason: reason || 'Earned' });
+    w.history = w.history.slice(0, 20);
+    save(w);
+    render();
+    if (given < amount) noteCap();
+    return given;
+  }
+
+  /* One-time migration of a legacy balance (e.g. old Foodel QSR points).
+     Bypasses the daily cap on purpose — it is a move, not new earnings. */
+  function migrate(amount, reason) {
+    amount = Math.floor(amount) || 0;
+    if (amount <= 0) return 0;
+    var w = load();
+    w.balance += amount;
+    w.history.unshift({ t: Date.now(), amount: amount, reason: reason || 'Balance moved' });
+    w.history = w.history.slice(0, 20);
+    save(w);
+    render();
+    return amount;
+  }
+
+  /* ------------------------------ UI ------------------------------------ */
+  var badgeEl = null, panelEl = null, capToastShown = false;
+  var balNumEl = null, todayEl = null, fillEl = null, capEl = null, histEl = null;
+
+  function injectCSS() {
+    if (document.getElementById('qc-style')) return;
+    var css = [
+      '#qc-badge{font-family:inherit;display:inline-flex;align-items:center;gap:6px;',
+      'background:linear-gradient(135deg,#7C3AED,#F59E0B);color:#fff;border:none;border-radius:999px;',
+      'padding:7px 14px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25);white-space:nowrap}',
+      '#qc-badge:hover{filter:brightness(1.1)}',
+      '#qc-panel{position:fixed;top:56px;right:10px;z-index:10000;width:min(340px,calc(100vw - 20px));',
+      'background:#fff;color:#222;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.35);',
+      'font-family:inherit;font-size:14px;padding:16px;display:none}',
+      '#qc-panel.open{display:block}',
+      '#qc-panel h3{margin:0 0 4px;font-size:16px}',
+      '#qc-panel .qc-bal{font-size:32px;font-weight:900;color:#7C3AED;line-height:1.1}',
+      '#qc-panel .qc-bar{height:8px;background:#eee;border-radius:99px;overflow:hidden;margin:8px 0 4px}',
+      '#qc-panel .qc-bar i{display:block;height:100%;background:linear-gradient(90deg,#7C3AED,#F59E0B)}',
+      '#qc-panel ul{margin:8px 0;padding-left:18px;line-height:1.5}',
+      '#qc-panel .qc-hist{max-height:120px;overflow:auto;border-top:1px solid #eee;margin-top:8px;padding-top:8px}',
+      '#qc-panel .qc-hist div{padding:2px 0;border-bottom:1px dashed #f0f0f0;font-size:13px}',
+      '#qc-panel .qc-demo{margin-top:10px;background:#FFF7E6;border:1px solid #F5D9A8;border-radius:10px;padding:8px;font-size:12px;color:#7a5b12}',
+      '#qc-panel .qc-close{float:right;background:#f1f1f1;border:none;border-radius:50%;width:26px;height:26px;cursor:pointer;font-size:14px}',
+      '#qc-toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:10001;',
+      'background:#1f2937;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;',
+      'box-shadow:0 6px 24px rgba(0,0,0,.35);display:none}'
+    ].join('\n');
+    var st = document.createElement('style');
+    st.id = 'qc-style';
+    st.textContent = css;
+    document.head.appendChild(st);
+  }
+
+  function el(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  }
+
+  function buildUI() {
+    if (typeof document === 'undefined') return;
+    injectCSS();
+    var slot = document.getElementById('qc-badge-slot');
+    badgeEl = document.createElement('button');
+    badgeEl.id = 'qc-badge';
+    badgeEl.type = 'button';
+    badgeEl.title = 'Photon • QuantaCoin (QC) wallet — tap to open';
+    badgeEl.addEventListener('click', function () { togglePanel(); });
+    if (slot) { slot.appendChild(badgeEl); }
+    else {
+      badgeEl.style.position = 'fixed'; badgeEl.style.top = '10px'; badgeEl.style.right = '10px'; badgeEl.style.zIndex = '9999';
+      document.body.appendChild(badgeEl);
+    }
+    panelEl = el('div');
+    panelEl.id = 'qc-panel';
+    var closeBtn = el('button', 'qc-close', '✕');
+    closeBtn.setAttribute('aria-label', 'Close');
+    closeBtn.addEventListener('click', function () { panelEl.classList.remove('open'); });
+    panelEl.appendChild(closeBtn);
+    panelEl.appendChild(el('h3', null, '⚡ Photon • QuantaCoin (QC)'));
+    var balWrap = el('div', 'qc-bal');
+    balNumEl = el('span', null, '0');
+    balWrap.appendChild(balNumEl);
+    balWrap.appendChild(document.createTextNode(' QC'));
+    panelEl.appendChild(balWrap);
+    var todayWrap = el('div', null, 'Today earned: ');
+    todayWrap.style.color = '#666'; todayWrap.style.fontSize = '13px';
+    todayEl = el('b', null, '0');
+    todayWrap.appendChild(todayEl);
+    todayWrap.appendChild(document.createTextNode(' / 1000 QC'));
+    panelEl.appendChild(todayWrap);
+    var bar = el('div', 'qc-bar');
+    fillEl = el('i');
+    fillEl.style.width = '0%';
+    bar.appendChild(fillEl);
+    panelEl.appendChild(bar);
+    capEl = el('div');
+    panelEl.appendChild(capEl);
+    panelEl.appendChild(el('b', null, 'How to earn:'));
+    panelEl.appendChild(el('ul', null,
+      '<li>+1 QC — open Foodel, LetsTalk, Duniya or SastaBazaar (once per app, per day)</li>' +
+      '<li>+1 QC per second of active LetsTalk use</li>' +
+      '<li>Daily limit: 1000 QC total across all apps</li>'));
+    histEl = el('div', 'qc-hist');
+    panelEl.appendChild(histEl);
+    panelEl.appendChild(el('div', 'qc-demo',
+      'Demo points — no cash value yet. Future use for shopping in SastaBazaar is coming soon. No rupees, crypto or discount is promised.'));
+    document.body.appendChild(panelEl);
+    var toast = el('div');
+    toast.id = 'qc-toast';
+    toast.textContent = 'Daily limit 1000 QC reached — come back tomorrow!';
+    document.body.appendChild(toast);
+    render();
+  }
+
+  function render() {
+    var w = load();
+    if (badgeEl) badgeEl.textContent = '🪙 ' + w.balance.toLocaleString('en-IN') + ' QC';
+    if (!panelEl) return;
+    if (balNumEl) balNumEl.textContent = w.balance.toLocaleString('en-IN');
+    if (todayEl) todayEl.textContent = w.todayEarned.toLocaleString('en-IN');
+    if (fillEl) fillEl.style.width = Math.min(100, (w.todayEarned / DAILY_CAP) * 100) + '%';
+    if (capEl) capEl.innerHTML = w.todayEarned >= DAILY_CAP ? '<b style="color:#B45309">Daily limit 1000 QC reached</b>' : '';
+    if (histEl) {
+      histEl.innerHTML = w.history.length
+        ? w.history.map(function (h) {
+            return '<div>+' + h.amount + ' QC — ' + esc(h.reason) + '<br><span style="color:#999;font-size:11px">' + fmtTime(h.t) + '</span></div>';
+          }).join('')
+        : '<div style="color:#999">No earnings yet — open an app to earn your first QC.</div>';
+    }
+  }
+
+  function togglePanel() {
+    if (!panelEl) return;
+    panelEl.classList.toggle('open');
+    if (panelEl.classList.contains('open')) render();
+  }
+
+  function noteCap() {
+    var w = load();
+    if (w.todayEarned < DAILY_CAP) return;
+    render();
+    if (capToastShown) return;
+    capToastShown = true;
+    var toast = document.getElementById('qc-toast');
+    if (toast) {
+      toast.style.display = 'block';
+      setTimeout(function () { toast.style.display = 'none'; }, 4000);
+    }
+  }
+
+  /* --------------------------- earn rules -------------------------------- */
+  function awardOpenBonus() {
+    var w = load();
+    if (w.openBonus[APP]) return;
+    w.openBonus[APP] = true;
+    save(w);
+    add(OPEN_BONUS, 'Opened ' + appLabel);
+  }
+
+  function startLetsTalkTimer() {
+    if (APP !== 'letstalk') return;
+    var lastActive = Date.now();
+    function poke() { lastActive = Date.now(); }
+    ['mousemove', 'keydown', 'touchstart', 'click', 'wheel', 'scroll'].forEach(function (ev) {
+      window.addEventListener(ev, poke, { passive: true });
+    });
+    setInterval(function () {
+      if (document.hidden) return;
+      if (Date.now() - lastActive > 30000) return; /* idle > 30s = not active */
+      add(1, 'LetsTalk active use');
+    }, 1000);
+  }
+
+  /* Keep the badge in sync if another tab/app updates the same wallet. */
+  function startSync() {
+    window.addEventListener('storage', function (e) { if (e.key === KEY) render(); });
+  }
+
+  /* ------------------------------ boot ----------------------------------- */
+  function boot() {
+    if (typeof document === 'undefined' || typeof localStorage === 'undefined') return;
+    if (document.body) { buildUI(); awardOpenBonus(); startLetsTalkTimer(); startSync(); }
+    else { document.addEventListener('DOMContentLoaded', function () { buildUI(); awardOpenBonus(); startLetsTalkTimer(); startSync(); }); }
+  }
+
+  window.QC = {
+    add: add,
+    migrate: migrate,
+    open: function () { if (panelEl) { panelEl.classList.add('open'); render(); } },
+    close: function () { if (panelEl) panelEl.classList.remove('open'); },
+    get: load,
+    DAILY_CAP: DAILY_CAP
+  };
+
+  boot();
+})();
+
+</script>
+<script>
+/* Foodel -> QuantaCoin bridge: move old QSR balances into the shared QC wallet once. */
+(function(){if(!window.QC)return;try{if(!localStorage.getItem('qc_migrated_foodel')){var old=(parseInt(localStorage.getItem('foodel_qsr')||'0',10)||0)+(parseInt(localStorage.getItem('foodel_qsr_drv')||'0',10)||0);if(old>0)QC.migrate(old,'Foodel QSR balance -> QuantaCoin');localStorage.setItem('qc_migrated_foodel','1');}}catch(e){}})();
+/* CIM: Sudhar suggestions, stored on this device only. */
+function loadSudhar(){try{return JSON.parse(localStorage.getItem('foodel_suggestions')||'[]')}catch(e){return[]}}
+function renderSudhar(){var l=document.getElementById('sudharList');if(!l)return;var s=loadSudhar();l.innerHTML=s.length?s.map(function(x){return '<div style="background:#f7f7f7;border-radius:10px;padding:10px 12px;margin-bottom:8px">💡 '+String(x.text).replace(/</g,'&lt;')+'<br><span style="color:#999;font-size:12px">'+new Date(x.t).toLocaleString()+'</span></div>'}).join(''):'<p style="color:#999">Abhi koi suggestion nahi — pehla suggestion tum do!</p>';}
+function submitSudhar(){var i=document.getElementById('sudharInput');var v=(i.value||'').trim();if(!v){alert('Pehle suggestion likho 🙂');return;}var s=loadSudhar();s.unshift({text:v,t:Date.now()});try{localStorage.setItem('foodel_suggestions',JSON.stringify(s.slice(0,50)))}catch(e){}i.value='';renderSudhar();alert('✅ Shukriya! Suggestion save ho gaya.');}
+renderSudhar();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function (e) {
+      console.log('Foodel SW registration failed:', e);
+    });
+  });
+}
 </script>
 </body>
 </html>
